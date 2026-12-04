@@ -623,7 +623,7 @@ export function mountContractEditor(root) {
             "<tr>" +
             block.columns
               .map((c) => {
-                const cell = row.id + "|" + c.id;
+                const cell = row.id == null ? "" : row.id + "|" + c.id;
                 const attrs = editing
                   ? ' data-cell="' +
                     esc(cell) +
@@ -632,7 +632,9 @@ export function mountContractEditor(root) {
                       "cell|" + cell,
                       c.label + ", row " + (index + 1),
                     )
-                  : "";
+                  : cell
+                    ? ' data-print-cell="' + esc(cell) + '"'
+                    : "";
                 return (
                   "<td" +
                   attrs +
@@ -3023,19 +3025,33 @@ export function mountContractEditor(root) {
     canvas.replaceChildren(copy);
     if (pageEdit) openPageBlock(pageEdit);
   }
-  function openPageBlock(blockId, clicked = null, scroll = false) {
+  function keepCanvasPosition(element, top) {
+    const offset = element.getBoundingClientRect().top - top;
+    const workspace = root.querySelector(".work");
+    if (workspace.scrollHeight > workspace.clientHeight)
+      workspace.scrollTop += offset;
+    else window.scrollBy(0, offset);
+  }
+  function openPageBlock(blockId, clicked = null, scroll = false, cell = null) {
     let canvas = $("pageCanvas");
+    const top = (cell || clicked)?.getBoundingClientRect().top;
+    const cellKey = cell?.dataset.printCell;
+    const cellSelector = cellKey ? CSS.escape(cellKey) : null;
+    const blockSelector = '[data-page-block="' + blockId + '"]';
     if (canvas.querySelector(".page-block-edit") && pageEdit !== blockId) {
       pageEdit = null;
       renderDraft();
       paginate();
       canvas = $("pageCanvas");
-      clicked = null;
+      clicked = cellSelector
+        ? canvas
+            .querySelector('[data-print-cell="' + cellSelector + '"]')
+            ?.closest(blockSelector)
+        : null;
     }
     if (canvas.querySelector(".page-block-edit") && pageEdit === blockId)
       return;
-    const printBlock =
-      clicked || canvas.querySelector('[data-page-block="' + blockId + '"]');
+    const printBlock = clicked || canvas.querySelector(blockSelector);
     const editor =
       blockId === "document-title"
         ? $("flowCanvas").querySelector(".docname")
@@ -3062,15 +3078,28 @@ export function mountContractEditor(root) {
     printBlock.before(wrapper);
     wrapper.closest(".page").classList.add("editing-page");
     if (scroll) wrapper.scrollIntoView({ block: "center" });
-    const focusable = editor.matches("[data-inline]")
-      ? editor
-      : editor.querySelector(".editable,[data-inline]");
+    const editableCell =
+      cellSelector &&
+      editor.querySelector('[data-cell="' + cellSelector + '"]');
+    const focusable =
+      editableCell ||
+      (editor.matches("[data-inline]")
+        ? editor
+        : editor.querySelector(".editable,[data-inline]"));
     focusable?.focus({ preventScroll: true });
+    if (top !== undefined) keepCanvasPosition(editableCell || wrapper, top);
   }
   function finishPageBlock() {
+    const editedBlock = pageEdit;
+    const wrapper = $("pageCanvas").querySelector(".page-block-edit");
+    const top = wrapper?.getBoundingClientRect().top;
     pageEdit = null;
     renderDraft();
     paginate();
+    const fragment = $("pageCanvas").querySelector(
+      '[data-page-block="' + editedBlock + '"]',
+    );
+    if (fragment && top !== undefined) keepCanvasPosition(fragment, top);
   }
   $("canvasMode").onclick = () => {
     pageLayout = !pageLayout;
@@ -3109,7 +3138,13 @@ export function mountContractEditor(root) {
     event.preventDefault();
     event.stopPropagation();
     if (placingBreak) pagedBreak(fragment, event);
-    else openPageBlock(fragment.dataset.pageBlock, fragment);
+    else
+      openPageBlock(
+        fragment.dataset.pageBlock,
+        fragment,
+        false,
+        event.target.closest("[data-print-cell]"),
+      );
   });
   listen($("draft"), "keydown", (event) => {
     if (
