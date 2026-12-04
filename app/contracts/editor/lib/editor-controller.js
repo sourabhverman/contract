@@ -294,6 +294,9 @@ export function mountContractEditor(root) {
     persist(message);
   }
   function persist(message) {
+    $("currentTemplateTitle").textContent =
+      state.title.trim() || "Contract Studio";
+    $("saveTemplate").textContent = "Save template";
     historyButtons();
     queueLivePages();
     try {
@@ -1280,36 +1283,83 @@ export function mountContractEditor(root) {
     );
   }
   function library() {
-    return (
-      '<div class="rule"></div><h2>Field library</h2><div class="muted">Drag a field into text or a table cell. Click to insert into text.</div><div class="form">' +
+    const keys = [
+      ...new Set([
+        ...Object.keys(state.data).filter(
+          (key) => !omittedContactFields.includes(key),
+        ),
+        ...Object.keys(partyRoleDefaults),
+        "date.created",
+        "project.scope",
+        "project.scopeOfWork",
+        "terms.specific",
+        "terms.general",
+        "contract.total_amount",
+        "contract.totalPrice",
+        "contract.milestones",
+        "contract.paymentSchedule",
+      ]),
+    ];
+    const groups = [
       [
-        ...new Set([
-          ...Object.keys(state.data).filter(
-            (key) => !omittedContactFields.includes(key),
-          ),
-          ...Object.keys(partyRoleDefaults),
-          "date.created",
-          "project.scope",
-          "project.scopeOfWork",
-          "terms.specific",
-          "terms.general",
-          "contract.total_amount",
-          "contract.totalPrice",
-          "contract.milestones",
-          "contract.paymentSchedule",
-        ]),
-      ]
-        .map(
-          (k) =>
-            '<button class="field" draggable="true" data-drag="field" data-item="' +
-            esc(k) +
-            '" data-act="insert"><span>' +
-            esc(fieldLabel(k)) +
-            "</span><span>+</span></button>",
-        )
-        .join("") +
-      "</div>"
-    );
+        "Statement",
+        (key) => /^(contract\.date|date\.created|contract\.number)$/.test(key),
+        ["statement"],
+      ],
+      [
+        "Party details",
+        (key) =>
+          /^(company|customer|party)\./.test(key) && !key.includes("signatory"),
+        ["parties"],
+      ],
+      [
+        "Signatory details",
+        (key) => key.includes("signatory"),
+        ["details", "signatures"],
+      ],
+      [
+        "Project identifiers",
+        (key) => /^project\./.test(key) && !/scope|description/i.test(key),
+        ["address"],
+      ],
+      [
+        "Project scope",
+        (key) => /^(project\.(scope|description))/.test(key),
+        ["scope"],
+      ],
+      ["Project pricing", (key) => /^contract\./.test(key), ["pricing"]],
+      ["Terms", (key) => key.startsWith("terms."), ["specific", "general"]],
+      ["Other fields", () => true, []],
+    ];
+    const assigned = new Set();
+    return groups
+      .map(([title, matches, sectionIds]) => {
+        const group = keys.filter((key) => !assigned.has(key) && matches(key));
+        if (!group.length) return "";
+        group.forEach((key) => assigned.add(key));
+        return (
+          '<details class="field-category" data-library-group="' +
+          esc(title) +
+          '"' +
+          (sectionIds.includes(active) ? " open" : "") +
+          "><summary>" +
+          esc(title) +
+          "</summary>" +
+          '<div class="field-category-items">' +
+          group
+            .map(
+              (key) =>
+                '<button class="field" draggable="true" data-drag="field" data-item="' +
+                esc(key) +
+                '" data-act="insert"><span>' +
+                esc(fieldLabel(key)) +
+                "</span><span>+</span></button>",
+            )
+            .join("") +
+          "</div></details>"
+        );
+      })
+      .join("");
   }
   const standardPaper = {
     A4: [210, 297],
@@ -1596,19 +1646,30 @@ export function mountContractEditor(root) {
           )
           .join("") + button("Add signer", "addSigner");
     }
+    const expanded = [
+      ...$("inspector").querySelectorAll("[data-library-group][open]"),
+    ].map((group) => group.dataset.libraryGroup);
     $("inspector").innerHTML =
+      '<div class="fields-heading"><h2>Fields</h2><p class="muted">Drag a field into the document.</p></div>' +
+      '<div class="field-library">' +
+      library() +
+      signingPalette() +
+      "</div>" +
+      '<details class="section-settings" open><summary>Block settings</summary>' +
       "<h2>" +
       esc(b.title) +
       '</h2><div class="muted">' +
       (b.id === "pricing"
         ? "Normal text and payment schedule"
         : types[b.type]) +
-      "</div>" +
-      signingPalette() +
-      '<div class="form">' +
+      '</div><div class="form">' +
       form +
-      "</div>" +
-      library();
+      "</div></details>";
+    for (const group of $("inspector").querySelectorAll(
+      "[data-library-group]",
+    )) {
+      if (expanded.includes(group.dataset.libraryGroup)) group.open = true;
+    }
   }
   function render() {
     renderOutline();
@@ -3864,6 +3925,10 @@ export function mountContractEditor(root) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  $("saveTemplate").onclick = () => {
+    save("Template saved in this browser");
+    $("saveTemplate").textContent = "Saved";
+  };
   renderFormatToolbar();
   render();
   save();

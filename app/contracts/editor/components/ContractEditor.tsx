@@ -16,7 +16,7 @@ export default function ContractEditor() {
       <header className="top">
         <div className="brand">
           <span>{"▣"}</span>
-          {" Contract Studio"}
+          <strong id="currentTemplateTitle">Contract Studio</strong>
         </div>
         <div className="actions">
           <button
@@ -35,23 +35,19 @@ export default function ContractEditor() {
             {"Redo"}
           </button>
           <button id="data">{"Contract data"}</button>
-          <button id="settings">{"Page setup"}</button>
           <button id="editSigning">{"Edit signing details"}</button>
           <button id="preview">{"Preview"}</button>
           <button id="signingMap" hidden>
             {"Signing field map"}
           </button>
-          <button id="wordExport">{"Download Word"}</button>
+          <button id="wordExport">Download Word</button>
+          <button id="saveTemplate" className="save-template">
+            Save template
+          </button>
           <button id="pdf" className="primary">
             {"Print / PDF"}
           </button>
         </div>
-        <div
-          id="formatToolbar"
-          className="format-toolbar"
-          role="toolbar"
-          aria-label="Text formatting"
-        ></div>
       </header>
       <div id="previewPane" className="preview"></div>
       <div className="layout">
@@ -64,7 +60,11 @@ export default function ContractEditor() {
             aria-label="Template sections"
           ></nav>
           <div className="rule"></div>
-          <div className="tools">
+          <button id="settings" className="sidebar-settings">
+            Page setup
+          </button>
+          <div className="rule"></div>
+          <div className="tools template-files">
             <button id="export">{"Export template"}</button>
             <a
               className="download"
@@ -79,15 +79,24 @@ export default function ContractEditor() {
           <p className="status muted" id="status" role="status"></p>
         </aside>
         <main className="work">
-          <div className="documentbar">
-            <strong id="canvasTitle">{"Page layout"}</strong>
-            <div className="canvas-view-actions">
-              <button id="canvasMode" type="button">
-                {"Block layout"}
-              </button>
-              <span className="sheetlabel muted" id="livePageCount">
-                {"A4 portrait"}
-              </span>
+          <div className="document-controls">
+            <div
+              id="formatToolbar"
+              className="format-toolbar"
+              role="toolbar"
+              aria-label="Text formatting"
+            ></div>
+
+            <div className="documentbar">
+              <strong id="canvasTitle">{"Page layout"}</strong>
+              <div className="canvas-view-actions">
+                <button id="canvasMode" type="button">
+                  {"Block layout"}
+                </button>
+                <span className="sheetlabel muted" id="livePageCount">
+                  {"A4 portrait"}
+                </span>
+              </div>
             </div>
           </div>
           <div id="draft" className="draft"></div>

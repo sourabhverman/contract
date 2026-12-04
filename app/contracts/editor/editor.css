@@ -1050,3 +1050,261 @@ dialog h2 {
 .word-layout #pageCanvas [hidden] {
   display: none;
 }
+
+/* Portal workspace chrome. The export layout uses the paper styles above. */
+#contract-studio {
+  --chrome-ink: #192239;
+  --chrome-line: #dfe3e9;
+  --canvas-gray: #e9ebee;
+  background: var(--canvas-gray);
+}
+
+#contract-studio .top {
+  min-height: 62px;
+  padding: 12px 20px;
+  background: var(--chrome-ink);
+}
+
+#contract-studio .brand {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  font-size: 15px;
+}
+
+#currentTemplateTitle {
+  max-width: 28vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#contract-studio .top .actions {
+  justify-content: flex-end;
+}
+
+#contract-studio .top button {
+  padding: 6px 10px;
+  border-color: #566177;
+  border-radius: 6px;
+  background: transparent;
+  color: #f5f7fb;
+  font-size: 13px;
+}
+
+#contract-studio .top button:hover {
+  background: #303d57;
+  border-color: #9ba9bf;
+}
+
+#contract-studio .top .save-template,
+#contract-studio .top .primary {
+  background: #f7f9fc;
+  color: var(--chrome-ink);
+  border-color: #f7f9fc;
+  font-weight: 650;
+}
+
+#contract-studio .layout {
+  grid-template-columns: clamp(184px, 15vw, 248px) minmax(0, 1fr) clamp(
+      232px,
+      19vw,
+      306px
+    );
+}
+
+#contract-studio .side {
+  border-color: var(--chrome-line);
+  padding: 20px 16px;
+}
+
+#contract-studio .outline {
+  gap: 2px;
+  margin-top: 12px;
+}
+
+#contract-studio .item {
+  border-radius: 5px;
+  padding: 3px 4px;
+}
+
+.sidebar-settings {
+  width: 100%;
+  text-align: left;
+  border-color: transparent;
+  padding-inline: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.template-files {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.template-files button,
+.template-files .download {
+  font-size: 13px;
+}
+
+#contract-studio .work {
+  padding: 0 20px 24px;
+  background: var(--canvas-gray);
+}
+
+.document-controls {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0 0 8px;
+  background: var(--canvas-gray);
+}
+
+#contract-studio .format-toolbar {
+  background: #fff;
+  border: 1px solid var(--chrome-line);
+  border-radius: 0 0 9px 9px;
+  box-shadow: 0 2px 5px #15203810;
+}
+
+#contract-studio .documentbar {
+  margin: 8px 0 0;
+}
+
+#contract-studio .documentbar strong {
+  font-size: 14px;
+}
+
+#contract-studio .sheetlabel {
+  background: #f5f6f8;
+  border: 1px solid var(--chrome-line);
+}
+
+#contract-studio #draft {
+  margin-top: 14px;
+}
+
+#contract-studio #pageCanvas .document {
+  background: transparent;
+}
+
+#contract-studio #pageCanvas .page {
+  border-radius: 2px;
+  outline-color: #d5d9df;
+  box-shadow: 0 4px 18px #18243a1e;
+}
+
+.fields-heading h2 {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 13px;
+}
+
+.fields-heading p {
+  margin: 6px 0 16px;
+}
+
+.field-category,
+.field-library .signing-picker,
+.section-settings {
+  border: 0;
+  border-bottom: 1px solid var(--chrome-line);
+  border-radius: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.field-category summary,
+.field-library .signing-picker summary,
+.section-settings summary {
+  padding: 9px 0;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.field-category-items,
+.field-library .signing-picker .form {
+  display: grid;
+  gap: 5px;
+  padding: 0 0 10px;
+}
+
+.field-category .field,
+.field-library .recipient-tool {
+  border-radius: 6px;
+  border-color: var(--chrome-line);
+  font-size: 13px;
+  padding: 7px 9px;
+}
+
+.section-settings {
+  margin-top: 15px;
+  border: 0;
+}
+
+@media (min-width: 761px) {
+  #contract-studio {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #contract-studio .layout {
+    min-height: 0;
+    flex: 1;
+  }
+
+  #contract-studio .side {
+    position: relative;
+    top: 0;
+    align-self: stretch;
+    max-height: none;
+    overflow: auto;
+  }
+
+  #contract-studio .work {
+    overflow: auto;
+    scroll-padding-top: 96px;
+  }
+
+  #contract-studio .preview.show {
+    flex: 1;
+  }
+}
+
+@media (max-width: 760px) {
+  #currentTemplateTitle {
+    max-width: 85vw;
+  }
+
+  #contract-studio .layout {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #contract-studio .top .actions {
+    justify-content: flex-start;
+  }
+
+  #contract-studio .work {
+    padding-inline: 12px;
+  }
+
+  .document-controls {
+    position: static;
+  }
+}
+
+@media print {
+  #contract-studio {
+    display: block;
+    height: auto;
+    background: white;
+  }
+
+  #contract-studio .preview.show {
+    overflow: visible;
+  }
+}
