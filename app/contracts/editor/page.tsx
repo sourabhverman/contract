@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import ContractEditor from "./components/ContractEditor";
+import "./editor.css";
 
 export const metadata: Metadata = {
   title: "Contract Studio",
@@ -6,16 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function ContractEditorPage() {
-  return (
-    <iframe
-      title="Contract Studio"
-      src="/contract-studio/index.html"
-      style={{
-        display: "block",
-        width: "100%",
-        height: "100dvh",
-        border: 0,
-      }}
-    />
-  );
+  return <ContractEditor />;
 }

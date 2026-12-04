@@ -1,14 +1,37 @@
-# Contract Studio for Next.js
+# Contract Studio
 
-Copy these paths into the root of your existing Next.js App Router project.
+Contract Studio is a standalone Next.js App Router app. It includes the existing block editor, page layout, drag-and-drop fields, signing controls, and Word and PDF export.
 
-| Package path | Destination |
+## Run locally
+
+Requires Node.js 20.9 or newer.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open `http://localhost:3000/contracts/editor`. The root URL redirects to the editor.
+
+```sh
+npm run typecheck
+npm run build
+npm start
+```
+
+## Source files
+
+| File | Responsibility |
 | --- | --- |
-| `app/contracts/editor/page.tsx` | `app/contracts/editor/page.tsx` |
-| `public/contract-studio/index.html` | `public/contract-studio/index.html` |
+| `app/contracts/editor/page.tsx` | Next.js editor route and page metadata |
+| `app/contracts/editor/components/ContractEditor.tsx` | Editor markup, toolbars, and dialogs |
+| `app/contracts/editor/editor.css` | Canvas, page, toolbar, and print styles |
+| `app/contracts/editor/content/contract-template.json` | Default contract section text and field placeholders |
+| `app/contracts/editor/lib/editor-controller.js` | Block editing, data binding, pagination, signing, and export |
+| `public/contract-studio/index.html` | Standalone HTML edition and editor download |
 
-If your project uses `src/app`, put `page.tsx` under `src/app/contracts/editor/` and keep `public` at the project root. If the dashboard layout already provides a header, adjust the iframe height to the space available beneath it. If you use Next.js `basePath`, include it at the start of the iframe URL.
+## Use in an existing Next.js portal
 
-Run the project's existing `npm run dev` command and open `/contracts/editor`. No package changes are required. The HTML file contains the full editor, CSS, JavaScript, and default template. It can also run standalone.
+Copy the entire `app/contracts/editor/` folder into your existing App Router. If the portal uses `src/app`, place it under `src/app/contracts/editor/`. Copy `public/contract-studio/index.html` to the matching public path if you want the standalone download. Use your portal’s existing root layout and package configuration.
 
-Use **Export template** in the old editor and **Import** in the new editor to transfer your saved contract. Edits in this integration are stored in the current browser. Portal API persistence, account-based access, and sending electronic signing links are outside this package.
+The editor keeps the same template JSON and browser storage key as the standalone version. Use **Export template** and **Import** to move saved edits between origins. Portal API persistence, account-based access, and remote e-signing require separate integrations.
