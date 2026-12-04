@@ -591,6 +591,11 @@ export function mountContractEditor(root) {
     );
   }
   function tableMarkup(block, rows = block.rows, editing = false) {
+    const columnClass = (column) => {
+      if (block.id !== "milestones") return "";
+      if (column.id === block.amount) return ' class="schedule-amount"';
+      return column.label.trim() === "#" ? ' class="schedule-index"' : "";
+    };
     return (
       '<table class="table ' +
       (block.id === "milestones" ? "schedule" : "") +
@@ -601,7 +606,9 @@ export function mountContractEditor(root) {
             ? inlineAttrs("column|" + c.id, "Column heading: " + c.label)
             : "";
           return (
-            '<th scope="col"><span' +
+            '<th scope="col"' +
+            columnClass(c) +
+            "><span" +
             attrs +
             ">" +
             esc(c.label) +
@@ -637,6 +644,7 @@ export function mountContractEditor(root) {
                     : "";
                 return (
                   "<td" +
+                  columnClass(c) +
                   attrs +
                   ">" +
                   esc(resolve(row.cells[c.id], true)) +

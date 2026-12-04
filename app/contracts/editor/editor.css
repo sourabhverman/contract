@@ -481,12 +481,6 @@ small {
   max-height: 14mm;
   object-fit: contain;
 }
-.schedule th:first-child {
-  width: 10%;
-}
-.schedule th:last-child {
-  width: 24%;
-}
 .tabletotal {
   padding: 6px 8px;
   background: #e8eff9;
@@ -628,12 +622,6 @@ dialog h2 {
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
-}
-.draft .schedule th:last-child {
-  width: 32px;
-}
-.draft .schedule th:nth-last-child(2) {
-  width: 24%;
 }
 .page-break-control {
   display: flex;
@@ -1307,4 +1295,13 @@ dialog h2 {
   #contract-studio .preview.show {
     overflow: visible;
   }
+}
+
+.schedule .schedule-index {
+  width: 10%;
+}
+.schedule .schedule-amount {
+  width: 24%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
